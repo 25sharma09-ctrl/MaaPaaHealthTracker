@@ -3,7 +3,7 @@ import { isConfigured, supabase } from './supabase';
 
 const HABITS = [
   { key: 'medication', title: 'Medication & supplements', detail: 'Taken as prescribed or planned', icon: '✚', group: 'Daily essentials' },
-  { key: 'exercise', title: 'Movement or exercise', detail: 'Planned activity completed', icon: '♧', group: 'Daily essentials' },
+  { key: 'exercise', title: 'Exercise', detail: 'Planned activity completed', icon: '♧', group: 'Daily essentials' },
   { key: 'adequate_water', title: 'Water intake', detail: 'Reached today’s water goal', icon: '◉', group: 'Daily essentials' },
   { key: 'healthy_eating', title: 'Healthy eating', detail: 'Followed today’s food plan', icon: '♡', group: 'Daily essentials' },
   { key: 'methi_water', title: 'Methi water', detail: 'Optional habit', icon: '⌁', group: 'Daily essentials' },
