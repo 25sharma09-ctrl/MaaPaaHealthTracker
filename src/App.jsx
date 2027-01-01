@@ -2,16 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { isConfigured, supabase } from './supabase';
 
 const HABITS = [
-  { key: 'medication', title: 'Medication', detail: 'Taken as prescribed', icon: '✚', group: 'Daily essentials' },
+  { key: 'medication', title: 'Medication & supplements', detail: 'Taken as prescribed or planned', icon: '✚', group: 'Daily essentials' },
   { key: 'exercise', title: 'Movement or exercise', detail: 'Planned activity completed', icon: '♧', group: 'Daily essentials' },
   { key: 'adequate_water', title: 'Water intake', detail: 'Reached today’s water goal', icon: '◉', group: 'Daily essentials' },
   { key: 'healthy_eating', title: 'Healthy eating', detail: 'Followed today’s food plan', icon: '♡', group: 'Daily essentials' },
-  { key: 'supplements', title: 'Supplements', detail: 'Taken as planned', icon: '✿', group: 'Daily essentials' },
   { key: 'methi_water', title: 'Methi water', detail: 'Optional habit', icon: '⌁', group: 'Daily essentials' },
   { key: 'walk_breakfast', title: 'After breakfast', detail: 'Walk completed', icon: '↗', group: 'After-meal walks' },
   { key: 'walk_lunch', title: 'After lunch', detail: 'Walk completed', icon: '↗', group: 'After-meal walks' },
   { key: 'walk_dinner', title: 'After dinner', detail: 'Walk completed', icon: '↗', group: 'After-meal walks' },
-  { key: 'foot_check', title: 'Foot check', detail: 'Checked for cuts or irritation', icon: '◌', group: 'Daily essentials' },
 ];
 const EMPTY = Object.fromEntries(HABITS.map(({ key }) => [key, false]));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -53,7 +51,7 @@ function App() {
   async function loadDay() {
     const { data, error } = await supabase.from('daily_logs').select('*').eq('person_id', personId).eq('log_date', date).maybeSingle();
     if (error) { setStatus(error.message); return; }
-    setLog(data ? Object.fromEntries(HABITS.map(({ key }) => [key, Boolean(data[key])])) : EMPTY);
+    setLog(data ? Object.fromEntries(HABITS.map(({ key }) => [key, key === 'medication' ? Boolean(data.medication || data.supplements) : Boolean(data[key])])) : EMPTY);
     setNotes(data?.notes || '');
   }
   async function loadHistory() {
@@ -69,7 +67,7 @@ function App() {
   async function saveDay() {
     if (!personId) return;
     setSaving(true); setStatus('');
-    const { error } = await supabase.from('daily_logs').upsert({ person_id: personId, log_date: date, ...log, notes }, { onConflict: 'person_id,log_date' });
+    const { error } = await supabase.from('daily_logs').upsert({ person_id: personId, log_date: date, ...log, supplements: Boolean(log.medication), notes }, { onConflict: 'person_id,log_date' });
     setStatus(error ? `Could not save: ${error.message}` : 'Your daily update is saved.');
     setSaving(false);
   }
